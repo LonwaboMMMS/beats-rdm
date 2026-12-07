@@ -12,7 +12,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 
 let salesLoaded=false,activeSalesAudio=null;
 async function loadSales(){
- const rows=$("#salesRows");rows.innerHTML='<tr><td colspan="7">Loading purchases…</td></tr>';
+ const rows=$("#salesRows");rows.innerHTML='<tr><td colspan="6">Loading purchases…</td></tr>';
  try{
   const response=await fetch("/api/admin/purchases",{credentials:"same-origin",cache:"no-store"}),data=await response.json();
   if(!response.ok)throw new Error(data.error||"Could not load sales.");
@@ -25,11 +25,10 @@ async function loadSales(){
   rows.innerHTML=purchases.map((item,index)=>{
    
    const preview=item.previewUrl?'<button class="sales-play" type="button" data-sales-play="'+index+'" aria-label="Play '+escapeHtml(item.title)+' preview"><span class="sales-play-icon">▶</span><span>PLAY PREVIEW</span></button><audio class="sales-audio-source" preload="none" src="'+escapeHtml(item.previewUrl)+'"></audio>':'<span class="sales-no-preview">NO PREVIEW</span>';
-   const paymentStatus=String(item.status||"paid").toLowerCase()==="paid"?"PAID":String(item.status||"UNKNOWN").toUpperCase();
-   return '<tr><td><div class="sales-beat-cell"><strong>'+escapeHtml(item.title)+'</strong><small>'+escapeHtml(item.producer||"")+'</small></div></td><td>'+escapeHtml(item.licence||"—")+'</td><td><span class="sales-status '+escapeHtml(paymentStatus.toLowerCase())+'">'+escapeHtml(paymentStatus)+'</span></td><td><span class="sales-format">'+escapeHtml(String(item.format||"").toUpperCase())+'</span></td><td><strong class="sales-count">'+Number(item.purchaseCount||0).toLocaleString("en-ZA")+'</strong></td><td>'+money(Number(item.revenueCents||0)/100)+'</td><td>'+preview+'</td></tr>';
+   return '<tr><td><div class="sales-beat-cell"><strong>'+escapeHtml(item.title)+'</strong><small>'+escapeHtml(item.producer||"")+'</small></div></td><td>'+escapeHtml(item.licence||"—")+'</td><td><span class="sales-format">'+escapeHtml(String(item.format||"").toUpperCase())+'</span></td><td><strong class="sales-count">'+Number(item.purchaseCount||0).toLocaleString("en-ZA")+'</strong></td><td>'+money(Number(item.revenueCents||0)/100)+'</td><td>'+preview+'</td></tr>';
   }).join("");
   salesLoaded=true;
- }catch(error){rows.innerHTML='<tr><td colspan="7">'+escapeHtml(error.message)+'</td></tr>';toast(error.message);}
+ }catch(error){rows.innerHTML='<tr><td colspan="6">'+escapeHtml(error.message)+'</td></tr>';toast(error.message);}
 }
 $("#salesRows").addEventListener("click",async event=>{
  const button=event.target.closest("[data-sales-play]");if(!button)return;
