@@ -20,20 +20,20 @@ export async function onRequestGet({request,env}){
            o.status,o.paid_at AS paidAt,o.created_at AS createdAt
     FROM beat_order_items i
     JOIN beat_orders o ON o.id=i.order_id
+    WHERE LOWER(o.status)='paid'
    )
-   SELECT l.beatId,l.title,l.producer,l.licence,l.format,l.status,
+   SELECT l.beatId,l.title,l.producer,l.licence,l.format,
           COUNT(*) AS purchaseCount,
           SUM(l.unitPriceCents) AS revenueCents,
           MAX(COALESCE(l.paidAt,l.createdAt)) AS lastPurchased,
           MAX(CASE WHEN f.object_key IS NOT NULL THEN 1 ELSE 0 END) AS previewAvailable
    FROM order_lines l
    LEFT JOIN beat_files f ON f.beat_id=l.beatId AND f.format='preview'
-   GROUP BY l.beatId,l.title,l.producer,l.licence,l.format,l.status
-   ORDER BY CASE l.status WHEN 'paid' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,
-            purchaseCount DESC,revenueCents DESC,l.title COLLATE NOCASE ASC
+   GROUP BY l.beatId,l.title,l.producer,l.licence,l.format
+   ORDER BY purchaseCount DESC,revenueCents DESC,l.title COLLATE NOCASE ASC
   `).all();
   const rows=(result.results||[]).map(row=>({...row,previewUrl:row.previewAvailable?"/api/admin/preview/"+encodeURIComponent(row.beatId):null}));
-  const totals=rows.reduce((acc,row)=>{if(row.status==="paid"){acc.units+=Number(row.purchaseCount||0);acc.revenueCents+=Number(row.revenueCents||0);}if(row.status==="pending")acc.pending+=Number(row.purchaseCount||0);return acc;},{units:0,revenueCents:0,pending:0});
+  const totals=rows.reduce((acc,row)=>{acc.units+=Number(row.purchaseCount||0);acc.revenueCents+=Number(row.revenueCents||0);return acc;},{units:0,revenueCents:0});
   return json({purchases:rows,totals});
  }catch(error){console.error("[admin/purchases]",error?.message||error);return json({error:"Could not load purchase analytics. Confirm PayFast order migrations 0006 are applied."},500);}
 }
