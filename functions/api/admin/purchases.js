@@ -17,7 +17,7 @@ export async function onRequestGet({request,env}){
    WITH order_lines AS (
     SELECT DISTINCT o.id AS orderId,i.beat_id AS beatId,i.beat_title AS title,
            i.producer,i.licence,i.format,i.unit_price_cents AS unitPriceCents,
-           o.status,o.paid_at AS paidAt,o.created_at AS createdAt
+           o.status
     FROM beat_order_items i
     JOIN beat_orders o ON o.id=i.order_id
     WHERE LOWER(o.status)='paid'
@@ -25,7 +25,6 @@ export async function onRequestGet({request,env}){
    SELECT l.beatId,l.title,l.producer,l.licence,l.format,
           COUNT(*) AS purchaseCount,
           SUM(l.unitPriceCents) AS revenueCents,
-          MAX(COALESCE(l.paidAt,l.createdAt)) AS lastPurchased,
           MAX(CASE WHEN f.object_key IS NOT NULL THEN 1 ELSE 0 END) AS previewAvailable
    FROM order_lines l
    LEFT JOIN beat_files f ON f.beat_id=l.beatId AND f.format='preview'
