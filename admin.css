@@ -46,3 +46,13 @@
 .sales-table-wrap::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#8f431b,#ff7400);border:2px solid #171717;border-radius:10px}
 .sales-table-wrap::-webkit-scrollbar-thumb:hover{background:#ff9135}
 .sales-table-wrap::-webkit-scrollbar-corner{background:#171717}
+
+
+/* Force dark Reverb scrollbar styling on the actual table scroller */
+html{color-scheme:dark}
+.admin-page .table-wrap,.admin-page .sales-table-wrap{scrollbar-width:thin!important;scrollbar-color:#f07828 #171717!important;}
+.admin-page .table-wrap::-webkit-scrollbar,.admin-page .sales-table-wrap::-webkit-scrollbar{width:9px!important;height:9px!important;-webkit-appearance:none!important;}
+.admin-page .table-wrap::-webkit-scrollbar-track,.admin-page .sales-table-wrap::-webkit-scrollbar-track{background:#171717!important;border-radius:8px!important;}
+.admin-page .table-wrap::-webkit-scrollbar-thumb,.admin-page .sales-table-wrap::-webkit-scrollbar-thumb{background:#f07828!important;border:2px solid #171717!important;border-radius:8px!important;}
+.admin-page .table-wrap::-webkit-scrollbar-thumb:hover,.admin-page .sales-table-wrap::-webkit-scrollbar-thumb:hover{background:#ff9135!important;}
+.admin-page .table-wrap::-webkit-scrollbar-corner,.admin-page .sales-table-wrap::-webkit-scrollbar-corner{background:#171717!important;}
