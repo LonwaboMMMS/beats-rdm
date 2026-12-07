@@ -6,9 +6,31 @@ async function apiBeats(){const r=await fetch("/api/admin/beats",{credentials:"s
 function render(){const live=beats.filter(b=>b.status==="live").length,draft=beats.filter(b=>b.status==="draft").length,sold=beats.filter(b=>b.status==="sold").length;$("#statLive").textContent=live;$("#statDrafts").textContent=draft;$("#statSold").textContent=sold;$("#statBids").textContent="0";
 $("#beatRows").innerHTML=beats.map(b=>'<tr><td><div class="beat-cell">'+(b.artwork?'<img class="beat-thumb" src="'+escapeHtml(b.artwork)+'" alt="">':'<div class="beat-thumb" style="background:linear-gradient(135deg,#9b4d18,#211a24)">'+(b.symbol||"♫")+'</div>')+'<div><strong>'+escapeHtml(b.title)+'</strong><small>'+escapeHtml(b.producer)+'</small></div></div></td><td>'+escapeHtml(b.genre)+'<br><small>'+(b.bpm||"—")+' BPM · '+escapeHtml(b.key||"Key not set")+'</small></td><td><div class="price-stack"><span>Non-Exclusive (MP3) <b>'+money(b.lease)+'</b></span><span>Non-Exclusive (WAV) <b>'+money(b.nonExclusive)+'</b></span><span>Exclusive <b>'+money(b.exclusive)+'</b></span></div></td><td><span class="status-badge '+(b.status==="draft"?"draft":b.status==="sold"?"sold":"")+'">'+escapeHtml(b.status.toUpperCase())+'</span></td><td><div class="row-actions"><button data-edit="'+escapeHtml(b.id)+'">Edit</button>'+(b.status==="live"?'<button data-status="'+escapeHtml(b.id)+'" data-next="draft">Unpublish</button>':b.status==="draft"?'<button data-status="'+escapeHtml(b.id)+'" data-next="live">Publish</button>':"")+'</div></td></tr>').join("");
 $("#noBeats").classList.toggle("hidden",beats.length>0);}
-function showPanel(name){document.querySelectorAll(".admin-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="panel-"+name));document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));$("#pageTitle").textContent=({overview:"Overview",beats:"Beat catalogue",bids:"Purchase bids",settings:"Store settings"})[name];}
+function showPanel(name){document.querySelectorAll(".admin-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="panel-"+name));document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));$("#pageTitle").textContent=({overview:"Overview",beats:"Beat catalogue",sales:"Beat sales",bids:"Purchase bids",settings:"Store settings"})[name];if(name==="sales")loadSales();}
 document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>showPanel(b.dataset.panel)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPanel(b.dataset.go)));
+
+let salesLoaded=false;
+async function loadSales(){
+ const rows=$("#salesRows");rows.innerHTML='<tr><td colspan="7">Loading paid purchases…</td></tr>';
+ try{
+  const response=await fetch("/api/admin/purchases",{credentials:"same-origin",cache:"no-store"}),data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Could not load sales.");
+  const purchases=data.purchases||[],totals=data.totals||{};
+  $("#salesUnits").textContent=Number(totals.units||0).toLocaleString("en-ZA");
+  $("#salesRevenue").textContent=money((Number(totals.revenueCents||0)/100).toFixed(2));
+  $("#salesCombinations").textContent=purchases.length.toLocaleString("en-ZA");
+  $("#noSales").classList.toggle("hidden",purchases.length>0);
+  if(!purchases.length){rows.innerHTML="";salesLoaded=true;return;}
+  rows.innerHTML=purchases.map(item=>{
+   const date=item.lastPurchased?new Date(Number(item.lastPurchased)).toLocaleDateString("en-ZA",{day:"2-digit",month:"short",year:"numeric"}):"—";
+   return '<tr><td><div class="sales-beat-cell"><strong>'+escapeHtml(item.title)+'</strong><small>'+escapeHtml(item.producer||"")+'</small></div></td><td>'+escapeHtml(item.licence||"—")+'</td><td><span class="sales-format">'+escapeHtml(String(item.format||"").toUpperCase())+'</span></td><td><strong class="sales-count">'+Number(item.purchaseCount||0).toLocaleString("en-ZA")+'</strong></td><td>'+money(Number(item.revenueCents||0)/100)+'</td><td>'+escapeHtml(date)+'</td><td><audio class="sales-audio" controls preload="none" src="'+escapeHtml(item.previewUrl)+'" aria-label="Preview '+escapeHtml(item.title)+'"></audio></td></tr>';
+  }).join("");
+  salesLoaded=true;
+ }catch(error){rows.innerHTML='<tr><td colspan="7">'+escapeHtml(error.message)+'</td></tr>';toast(error.message);}
+}
+$("#refreshSales").addEventListener("click",loadSales);
+
 function openModal(beat){editing=beat?.id??null;$("#beatForm").reset();$("#beatId").value=beat?.id??"";$("#modalTitle").textContent=beat?"Edit beat":"Add a beat";$("#beatTitle").value=beat?.title??"";$("#beatProducer").value=beat?.producer??"";$("#beatGenre").value=beat?.genre??"";$("#beatBpm").value=beat?.bpm??"";$("#beatKey").value=beat?.key??"";$("#beatLease").value=beat?.lease??defaults.lease;$("#beatNonExclusive").value=beat?.nonExclusive??defaults.nonExclusive;$("#beatExclusive").value=beat?.exclusive??defaults.exclusive;$("#beatDescription").value=beat?.description??"";$("#beatStatus").value=beat?.status??"draft";$("#beatModal").classList.remove("hidden");}
 function closeModal(){$("#beatModal").classList.add("hidden");}
 const uploadSlots=[["preview","beatPreview"],["mp3","beatMp3"],["wav","beatWav"],["artwork","beatArtwork"]];
