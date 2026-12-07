@@ -14,17 +14,25 @@ export async function onRequestGet({request,env}){
  if(!await isAdmin(request,env))return json({error:"Administrator access required."},403);
  try{
   const result=await env.DB.prepare(`
-   SELECT i.beat_id AS beatId,i.beat_title AS title,i.producer,
-          i.licence,i.format,o.status,COUNT(*) AS purchaseCount,
-          SUM(i.unit_price_cents) AS revenueCents,
-          MAX(COALESCE(o.paid_at,o.created_at)) AS lastPurchased
-   FROM beat_order_items i
-   JOIN beat_orders o ON o.id=i.order_id
-   GROUP BY i.beat_id,i.beat_title,i.producer,i.licence,i.format,o.status
-   ORDER BY CASE o.status WHEN 'paid' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,
-            purchaseCount DESC,revenueCents DESC,i.beat_title COLLATE NOCASE ASC
+   WITH order_lines AS (
+    SELECT DISTINCT o.id AS orderId,i.beat_id AS beatId,i.beat_title AS title,
+           i.producer,i.licence,i.format,i.unit_price_cents AS unitPriceCents,
+           o.status,o.paid_at AS paidAt,o.created_at AS createdAt
+    FROM beat_order_items i
+    JOIN beat_orders o ON o.id=i.order_id
+   )
+   SELECT l.beatId,l.title,l.producer,l.licence,l.format,l.status,
+          COUNT(*) AS purchaseCount,
+          SUM(l.unitPriceCents) AS revenueCents,
+          MAX(COALESCE(l.paidAt,l.createdAt)) AS lastPurchased,
+          MAX(CASE WHEN f.object_key IS NOT NULL THEN 1 ELSE 0 END) AS previewAvailable
+   FROM order_lines l
+   LEFT JOIN beat_files f ON f.beat_id=l.beatId AND f.format='preview'
+   GROUP BY l.beatId,l.title,l.producer,l.licence,l.format,l.status
+   ORDER BY CASE l.status WHEN 'paid' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,
+            purchaseCount DESC,revenueCents DESC,l.title COLLATE NOCASE ASC
   `).all();
-  const rows=(result.results||[]).map(row=>({...row,previewUrl:"/api/admin/preview/"+encodeURIComponent(row.beatId)}));
+  const rows=(result.results||[]).map(row=>({...row,previewUrl:row.previewAvailable?"/api/admin/preview/"+encodeURIComponent(row.beatId):null}));
   const totals=rows.reduce((acc,row)=>{if(row.status==="paid"){acc.units+=Number(row.purchaseCount||0);acc.revenueCents+=Number(row.revenueCents||0);}if(row.status==="pending")acc.pending+=Number(row.purchaseCount||0);return acc;},{units:0,revenueCents:0,pending:0});
   return json({purchases:rows,totals});
  }catch(error){console.error("[admin/purchases]",error?.message||error);return json({error:"Could not load purchase analytics. Confirm PayFast order migrations 0006 are applied."},500);}
