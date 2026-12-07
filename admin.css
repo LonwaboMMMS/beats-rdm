@@ -27,12 +27,12 @@
 
 .sales-status{display:inline-block;padding:5px 7px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:.5px;background:#302b20;color:#d6b36e}.sales-status.paid{background:#183023;color:#80c49a}.sales-status.pending{background:#302b20;color:#d6b36e}.sales-status.failed,.sales-status.cancelled{background:#342020;color:#e58c8c}
 
-/* Keep the six Beat Sales columns aligned */
-.sales-table{table-layout:fixed;min-width:900px}
-.sales-table th:nth-child(1),.sales-table td:nth-child(1){width:26%}
-.sales-table th:nth-child(2),.sales-table td:nth-child(2){width:18%}
-.sales-table th:nth-child(3),.sales-table td:nth-child(3){width:12%}
+/* Keep the seven Beat Sales columns aligned */
+.sales-table{table-layout:fixed;min-width:1000px}
+.sales-table th:nth-child(1),.sales-table td:nth-child(1){width:23%}
+.sales-table th:nth-child(2),.sales-table td:nth-child(2){width:17%}
+.sales-table th:nth-child(3),.sales-table td:nth-child(3){width:13%}
 .sales-table th:nth-child(4),.sales-table td:nth-child(4){width:12%}
-.sales-table th:nth-child(5),.sales-table td:nth-child(5){width:15%}
-.sales-table th:nth-child(6),.sales-table td:nth-child(6){width:17%}
+.sales-table th:nth-child(5),.sales-table td:nth-child(5){width:11%}
+.sales-table th:nth-child(6),.sales-table td:nth-child(6){width:12%}
 .sales-table th,.sales-table td{box-sizing:border-box}
