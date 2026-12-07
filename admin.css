@@ -22,7 +22,7 @@
 .sales-beat-cell small{display:block;color:#777;font-size:9px;margin-top:4px}
 .sales-format{display:inline-block;padding:5px 7px;background:#302317;color:#f4a35b;border-radius:4px;font-size:9px;font-weight:800}
 .sales-count{font:700 17px var(--display);color:var(--orange)}
-.sales-audio{width:170px;height:32px;display:block}
-@media(max-width:650px){.sales-stat-grid{grid-template-columns:1fr;gap:9px}.sales-stat-grid .stat-card{padding:13px}.sales-audio{width:150px}}
+.sales-audio-source{display:none}.sales-play{display:inline-flex;align-items:center;gap:8px;background:#211a15;border:1px solid #5a3821;border-radius:24px;color:#f0a05b;padding:8px 11px;font:800 9px var(--font);letter-spacing:.7px;white-space:nowrap;transition:.18s}.sales-play:hover,.sales-play.playing{background:var(--orange);border-color:var(--orange);color:#15100c}.sales-play-icon{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:#17100c;font-size:8px}.sales-play:hover .sales-play-icon,.sales-play.playing .sales-play-icon{background:#17100c;color:var(--orange)}.sales-no-preview{font-size:8px;letter-spacing:.8px;color:#686868;font-weight:800}
+@media(max-width:650px){.sales-stat-grid{grid-template-columns:1fr;gap:9px}.sales-stat-grid .stat-card{padding:13px}.sales-play{padding:7px 9px;font-size:8px}}
 
 .sales-status{display:inline-block;padding:5px 7px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:.5px;background:#302b20;color:#d6b36e}.sales-status.paid{background:#183023;color:#80c49a}.sales-status.pending{background:#302b20;color:#d6b36e}.sales-status.failed,.sales-status.cancelled{background:#342020;color:#e58c8c}
