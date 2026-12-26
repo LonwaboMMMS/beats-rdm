@@ -19,7 +19,7 @@ async function adminUser(request, env) {
 }
 const extFor = (file, kind) => {
   const name = String(file.name || "").toLowerCase();
-  if (kind === "preview") return name.endsWith(".mp3") ? "mp3" : name.endsWith(".wav") ? "wav" : name.endsWith(".ogg") ? "ogg" : "";
+  if (kind === "preview") return name.endsWith(".mp3") ? "mp3" : name.endsWith(".wav") ? "wav" : (name.endsWith(".ogg") || name.endsWith(".oga")) ? "ogg" : "";
   if (kind === "mp3") return name.endsWith(".mp3") ? "mp3" : "";
   if (kind === "wav") return name.endsWith(".wav") ? "wav" : "";
   if (kind === "artwork") return name.endsWith(".jpg") || name.endsWith(".jpeg") ? "jpg" : name.endsWith(".png") ? "png" : name.endsWith(".webp") ? "webp" : "";
@@ -71,7 +71,7 @@ export async function onRequest({ request, env }) {
       const ext = extFor(file, kind);
       if (!ext || file.size > max) return json({ error: "Invalid file or file too large: " + kind + "." }, 400);
       if (kind === "artwork" && !["image/jpeg","image/png","image/webp"].includes(file.type)) return json({ error: "Artwork must be JPG, PNG or WebP." }, 400);
-      if (kind !== "artwork" && !file.type.startsWith("audio/")) return json({ error: "Audio uploads must be valid audio files." }, 400);
+      if (kind !== "artwork" && !["audio/mpeg","audio/wav","audio/x-wav","audio/ogg","audio/vorbis","application/ogg"].includes(file.type) && !file.type.startsWith("audio/")) return json({ error: "Audio uploads must be valid MP3, WAV or OGG audio files." }, 400);
     }
     const now = Date.now();
     let artworkKey = existing?.artwork_key || "";
